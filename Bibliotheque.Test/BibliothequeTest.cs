@@ -1,10 +1,9 @@
 ﻿using System.Net;
-using System.Numerics;
 using System.Text.Json;
 using Bibliotheque.Api.Controllers.Contracts;
 using Bibliotheque.Api.Repositories;
-using Bibliotheque.Domain;
 using Bibliotheque.Test.Utilities;
+using Bibliotheque.Test.Utilities.Builder;
 
 namespace Bibliotheque.Test;
 
@@ -17,7 +16,7 @@ public class BibliothequeTest
         var api = new BibliothequeApiFixture();
 
         // QUAND on ajoute un livre
-        var livre = new Livre(BigInteger.One);
+        var livre = LivreFactory.Stub;
         var putResponse = await api.PutAsync($"Livre/{livre.ISBN13}");
 
         // ALORS celui-ci est désormais connu
@@ -33,7 +32,7 @@ public class BibliothequeTest
     public async Task EditionLivre()
     {
         // ETANT DONNE un livre présent en base
-        var livre = new Livre(BigInteger.Zero);
+        var livre = LivreFactory.Stub;
         var api = new BibliothequeApiFixture().SimulerPrésenceLivre(livre);
 
         // QUAND on édite ce livre
@@ -52,7 +51,7 @@ public class BibliothequeTest
     public async Task LivrePresent()
     {
         // ETANT DONNE un livre présent en base
-        var livre = new Livre(BigInteger.Zero);
+        var livre = LivreFactory.Stub;
         var api = new BibliothequeApiFixture().SimulerPrésenceLivre(livre);
 
         // QUAND on le demande par ID
