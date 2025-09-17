@@ -30,6 +30,25 @@ public class BibliothequeTest
     }
 
     [Fact]
+    public async Task EditionLivre()
+    {
+        // ETANT DONNE un livre présent en base
+        var livre = new Livre(BigInteger.Zero);
+        var api = new BibliothequeApiFixture().SimulerPrésenceLivre(livre);
+
+        // QUAND on édite ce livre
+        var putResponse = await api.PutAsync($"Livre/{livre.ISBN13}");
+
+        // ALORS celui-ci est modifié
+        Assert.Equal(HttpStatusCode.Accepted, putResponse.StatusCode);
+
+        var livreRepository = api.GetService<ILivreRepository>();
+        
+        var found = await livreRepository.FetchLivreAsync(livre.ISBN13, TestContext.Current.CancellationToken);
+        Assert.Equal(livre, found);
+    }
+
+    [Fact]
     public async Task LivrePresent()
     {
         // ETANT DONNE un livre présent en base
