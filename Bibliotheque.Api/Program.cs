@@ -1,3 +1,5 @@
+using System.Text.Json;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -5,6 +7,12 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+
+builder.Services.AddSingleton(new JsonSerializerOptions
+    { 
+        PropertyNameCaseInsensitive = true, 
+        PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower
+    });
 
 var app = builder.Build();
 

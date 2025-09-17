@@ -4,3 +4,8 @@ GET {{Bibliotheque.Api_HostAddress}}/bibliotheque/
 Accept: application/json
 
 ###
+
+GET {{Bibliotheque.Api_HostAddress}}/livre/1234567890123
+Accept: application/json
+
+###
