@@ -1,10 +1,9 @@
 ﻿using System.Text.Json;
-using Bibliotheque.Api.Repositories;
 using Bibliotheque.Domain;
+using Bibliotheque.Test.Utilities.TestDoubles;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Moq;
 
 namespace Bibliotheque.Test.Utilities;
 
@@ -14,7 +13,15 @@ internal class BibliothequeApiFixture
 
     public BibliothequeApiFixture()
     {
-        _factory = new WebApplicationFactory<Program>();
+        _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+        {
+            builder.ConfigureServices(serviceCollection =>
+            {
+                var descriptor = ServiceDescriptor.Singleton(FakeLivreRepository.Empty());
+
+                serviceCollection.Replace(descriptor);
+            });
+        });
     }
 
     private BibliothequeApiFixture(WebApplicationFactory<Program> factory)
@@ -32,9 +39,7 @@ internal class BibliothequeApiFixture
         {
             builder.ConfigureServices(serviceCollection =>
             {
-                serviceCollection.Replace(ServiceDescriptor.Singleton(Mock.Of<ILivreRepository>(m =>
-                    m.FetchLivreAsync(livre.ISBN13, It.IsAny<CancellationToken>()) == Task.FromResult(livre)
-                )));
+                serviceCollection.Replace(ServiceDescriptor.Singleton(FakeLivreRepository.Containing(livre)));
             });
         }));
 }

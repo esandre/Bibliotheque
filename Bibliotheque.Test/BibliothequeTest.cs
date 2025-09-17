@@ -1,4 +1,5 @@
-﻿using System.Numerics;
+﻿using System.Net;
+using System.Numerics;
 using System.Text.Json;
 using Bibliotheque.Api.Controllers.Contracts;
 using Bibliotheque.Domain;
@@ -28,5 +29,18 @@ public class BibliothequeTest
         );
 
         Assert.Equal(livre.ISBN13.ToString(), content!.ISBN13);
+    }
+
+    [Fact]
+    public async Task LivreAbsent()
+    {
+        // ETANT DONNE
+        var api = new BibliothequeApiFixture();
+
+        // QUAND on demande un livre inconnu
+        var response = await api.GetAsync("Livre/0", TestContext.Current.CancellationToken);
+
+        // ALORS une 404 est renvoyée
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 }
