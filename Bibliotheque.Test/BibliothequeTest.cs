@@ -2,6 +2,7 @@
 using System.Numerics;
 using System.Text.Json;
 using Bibliotheque.Api.Controllers.Contracts;
+using Bibliotheque.Api.Repositories;
 using Bibliotheque.Domain;
 using Bibliotheque.Test.Utilities;
 
@@ -10,6 +11,25 @@ namespace Bibliotheque.Test;
 public class BibliothequeTest
 {
     [Fact]
+    public async Task AjoutLivre()
+    {
+        // ETANT DONNE une base vide
+        var api = new BibliothequeApiFixture();
+
+        // QUAND on ajoute un livre
+        var livre = new Livre(BigInteger.One);
+        var putResponse = await api.PutAsync($"Livre/{livre.ISBN13}");
+
+        // ALORS celui-ci est désormais connu
+        Assert.Equal(HttpStatusCode.Created, putResponse.StatusCode);
+
+        var livreRepository = api.GetService<ILivreRepository>();
+        
+        var found = await livreRepository.FetchLivreAsync(livre.ISBN13, TestContext.Current.CancellationToken);
+        Assert.Equal(livre, found);
+    }
+
+    [Fact]
     public async Task LivrePresent()
     {
         // ETANT DONNE un livre présent en base
@@ -17,7 +37,7 @@ public class BibliothequeTest
         var api = new BibliothequeApiFixture().SimulerPrésenceLivre(livre);
 
         // QUAND on le demande par ID
-        var response = await api.GetAsync($"Livre/{livre.ISBN13}", TestContext.Current.CancellationToken);
+        var response = await api.GetAsync($"Livre/{livre.ISBN13}");
 
         // ALORS l'entité renvoyée est équivalente
         response.EnsureSuccessStatusCode();
@@ -38,7 +58,7 @@ public class BibliothequeTest
         var api = new BibliothequeApiFixture();
 
         // QUAND on demande un livre inconnu
-        var response = await api.GetAsync("Livre/0", TestContext.Current.CancellationToken);
+        var response = await api.GetAsync("Livre/0");
 
         // ALORS une 404 est renvoyée
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);

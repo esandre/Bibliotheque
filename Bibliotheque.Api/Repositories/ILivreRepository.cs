@@ -12,5 +12,7 @@ public interface ILivreRepository
     /// <param name="token"></param>
     /// <returns>Un livre</returns>
     /// <exception cref="KeyNotFoundException">ISBN inconnu.</exception>
-    public ValueTask<Livre> FetchLivreAsync(BigInteger isbn13, CancellationToken token);
+    ValueTask<Livre> FetchLivreAsync(BigInteger isbn13, CancellationToken token);
+
+    Task<bool> AddOrReplaceAsync(Livre livre, CancellationToken token);
 }

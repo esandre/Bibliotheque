@@ -6,11 +6,11 @@ namespace Bibliotheque.Test.Utilities.TestDoubles;
 
 internal class FakeLivreRepository : ILivreRepository
 {
-    private readonly IEnumerable<Livre> _store;
+    private readonly HashSet<Livre> _store;
 
     private FakeLivreRepository(IEnumerable<Livre> store)
     {
-        _store = store;
+        _store = new HashSet<Livre>(store);
     }
 
     public static ILivreRepository Empty() => new FakeLivreRepository([]);
@@ -20,4 +20,7 @@ internal class FakeLivreRepository : ILivreRepository
     public ValueTask<Livre> FetchLivreAsync(BigInteger isbn13, CancellationToken token) 
         => ValueTask.FromResult(_store.FirstOrDefault(livre => livre.ISBN13 == isbn13) 
                                 ?? throw new KeyNotFoundException());
+
+    public Task<bool> AddOrReplaceAsync(Livre livre, CancellationToken token) 
+        => Task.FromResult(_store.Add(livre));
 }

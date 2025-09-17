@@ -31,8 +31,13 @@ internal class BibliothequeApiFixture
 
     public JsonSerializerOptions JsonSerializerOptions => _factory.Services.GetRequiredService<JsonSerializerOptions>();
 
-    public Task<HttpResponseMessage> GetAsync(string uri, CancellationToken token) 
-        => _factory.CreateDefaultClient().GetAsync(new Uri(uri, UriKind.Relative), token);
+    public TService GetService<TService>() where TService : notnull => _factory.Services.GetRequiredService<TService>();
+
+    public Task<HttpResponseMessage> GetAsync(string uri) 
+        => _factory.CreateDefaultClient().GetAsync(new Uri(uri, UriKind.Relative), TestContext.Current.CancellationToken);
+
+    public Task<HttpResponseMessage> PutAsync(string uri) 
+        => _factory.CreateDefaultClient().PutAsync(new Uri(uri, UriKind.Relative), new StringContent(string.Empty), TestContext.Current.CancellationToken);
 
     public BibliothequeApiFixture SimulerPrésenceLivre(Livre livre) =>
         new(_factory.WithWebHostBuilder(builder =>

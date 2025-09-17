@@ -1,6 +1,8 @@
-﻿using System.Numerics;
+﻿using System.Net;
+using System.Numerics;
 using Bibliotheque.Api.Controllers.Contracts;
 using Bibliotheque.Api.Repositories;
+using Bibliotheque.Domain;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Bibliotheque.Api.Controllers;
@@ -16,11 +18,17 @@ public class LivreController : ControllerBase
         _livreRepository = livreRepository;
     }
 
-    [HttpGet(Name = "GetLivre")]
-    [Route("{isbn13}")]
+    [HttpGet("{isbn13}", Name = "GetLivre")]
     public async Task<LivreOutputContract> GetAsync(BigInteger isbn13, CancellationToken token)
     {
         var livre = await _livreRepository.FetchLivreAsync(isbn13, token);
         return new LivreOutputContract(livre.ISBN13.ToString());
+    }
+
+    [HttpPut("{isbn13}", Name = "PutLivre")]
+    public async Task PutAsync(BigInteger isbn13, CancellationToken token)
+    {
+        await _livreRepository.AddOrReplaceAsync(new Livre(isbn13), token);
+        Response.StatusCode = (int) HttpStatusCode.Created;
     }
 }
