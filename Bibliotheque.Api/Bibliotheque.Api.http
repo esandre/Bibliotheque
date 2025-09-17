@@ -1,0 +1,6 @@
+@Bibliotheque.Api_HostAddress = http://localhost:5193
+
+GET {{Bibliotheque.Api_HostAddress}}/bibliotheque/
+Accept: application/json
+
+###
