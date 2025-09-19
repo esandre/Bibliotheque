@@ -25,7 +25,7 @@ public class BibliothequeTest
         var livreRepository = api.GetService<ILivreRepository>();
         
         var found = await livreRepository.FetchLivreAsync(livre.ISBN13, TestContext.Current.CancellationToken);
-        Assert.Equal(livre, found);
+        Assert.Equal(livre, found, new LivreFullDataEqualityComparer());
     }
 
     [Fact]
@@ -44,7 +44,7 @@ public class BibliothequeTest
         var livreRepository = api.GetService<ILivreRepository>();
         
         var found = await livreRepository.FetchLivreAsync(livre.ISBN13, TestContext.Current.CancellationToken);
-        Assert.Equal(livre, found);
+        Assert.Equal(livre, found, new LivreFullDataEqualityComparer());
     }
 
     [Fact]

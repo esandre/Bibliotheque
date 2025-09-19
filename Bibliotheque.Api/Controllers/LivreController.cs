@@ -28,7 +28,8 @@ public class LivreController : ControllerBase
     [HttpPut("{isbn13}", Name = "PutLivre")]
     public async Task PutAsync(BigInteger isbn13, CancellationToken token)
     {
-        var isAdded = await _livreRepository.AddOrReplaceAsync(new Livre(isbn13), token);
+        var livre = new Livre(isbn13, string.Empty, string.Empty, DateOnly.MinValue, string.Empty, Genre.Art);
+        var isAdded = await _livreRepository.AddOrReplaceAsync(livre, token);
         Response.StatusCode = (int) (isAdded ? HttpStatusCode.Created : HttpStatusCode.Accepted);
     }
 }

@@ -4,12 +4,22 @@ namespace Bibliotheque.Domain;
 
 public class Livre : IEquatable<Livre>
 {
-    public Livre(BigInteger isbn13)
+    public Livre(BigInteger isbn13, string titre, string auteur, DateOnly datePublication, string résumé, Genre genre)
     {
         ISBN13 = isbn13;
+        Titre = titre;
+        Auteur = auteur;
+        DatePublication = datePublication;
+        Résumé = résumé;
+        Genre = genre;
     }
 
     public BigInteger ISBN13 { get; }
+    public string Titre { get; }
+    public string Auteur { get; }
+    public DateOnly DatePublication { get; }
+    public string Résumé { get; }
+    public Genre Genre { get; }
 
     public bool Equals(Livre? other)
     {
