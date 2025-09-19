@@ -8,7 +8,7 @@ using System.Numerics;
 namespace Bibliotheque.Api.Controllers;
 
 [ApiController]
-[Route("[controller]")]
+[Route("[controller]/{isbn13}")]
 public class LivreController : ControllerBase
 {
     private readonly ILivreRepository _livreRepository;
@@ -18,14 +18,21 @@ public class LivreController : ControllerBase
         _livreRepository = livreRepository;
     }
 
-    [HttpGet("{isbn13}", Name = "GetLivre")]
+    [HttpGet("", Name = "GetLivre")]
     public async Task<LivreOutputContract> GetAsync(BigInteger isbn13, CancellationToken token)
     {
-        var livre = await _livreRepository.FetchLivreAsync(isbn13, token);
+        var livre = await _livreRepository.FetchOneAsync(isbn13, token);
         return new LivreOutputContract(livre.ISBN13.ToString());
     }
 
-    [HttpPut("{isbn13}", Name = "PutLivre")]
+    [HttpDelete("", Name = "DeleteLivre")]
+    public async Task DeleteAsync(BigInteger isbn13, CancellationToken token)
+    {
+        await _livreRepository.RemoveAsync(isbn13, token);
+        Response.StatusCode = (int) HttpStatusCode.NoContent;
+    }
+
+    [HttpPut("", Name = "PutLivre")]
     public async Task PutAsync([FromRoute] BigInteger isbn13, [FromBody] LivreInputDataContract body, CancellationToken token)
     {
         var livre = new Livre(isbn13, body.Titre, body.Auteur, body.DatePublication, body.Resume, Genre.Parse(body.Genre));

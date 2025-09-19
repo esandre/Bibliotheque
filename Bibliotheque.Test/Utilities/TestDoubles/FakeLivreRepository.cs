@@ -17,10 +17,16 @@ internal class FakeLivreRepository : ILivreRepository
 
     public static ILivreRepository Containing(params Livre[] livres) => new FakeLivreRepository(livres);
 
-    public ValueTask<Livre> FetchLivreAsync(BigInteger isbn13, CancellationToken token) 
+    public ValueTask<Livre> FetchOneAsync(BigInteger isbn13, CancellationToken token) 
         => ValueTask.FromResult(_store.FirstOrDefault(livre => livre.ISBN13 == isbn13) 
                                 ?? throw new KeyNotFoundException());
 
     public Task<bool> AddOrReplaceAsync(Livre livre, CancellationToken token) 
         => Task.FromResult(_store.Add(livre));
+
+    public Task RemoveAsync(BigInteger isbn13, CancellationToken token)
+    {
+        _store.RemoveWhere(livre => livre.ISBN13 == isbn13);
+        return Task.CompletedTask;
+    }
 }

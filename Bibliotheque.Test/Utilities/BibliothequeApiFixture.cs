@@ -38,6 +38,9 @@ internal class BibliothequeApiFixture
     public Task<HttpResponseMessage> GetAsync(string uri) 
         => _factory.CreateDefaultClient().GetAsync(new Uri(uri, UriKind.Relative), TestContext.Current.CancellationToken);
 
+    public Task<HttpResponseMessage> DeleteAsync(string uri) 
+        => _factory.CreateDefaultClient().DeleteAsync(new Uri(uri, UriKind.Relative), TestContext.Current.CancellationToken);
+
     public async Task<HttpResponseMessage> PutAsync<TMessage>(string uri, TMessage bodyToSerialize)
     {
         var bytes = JsonSerializer.SerializeToUtf8Bytes(bodyToSerialize, JsonSerializerOptions);

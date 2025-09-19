@@ -33,7 +33,7 @@ public class BibliothequeTest
 
         var livreRepository = api.GetService<ILivreRepository>();
         
-        var found = await livreRepository.FetchLivreAsync(livre.ISBN13, TestContext.Current.CancellationToken);
+        var found = await livreRepository.FetchOneAsync(livre.ISBN13, TestContext.Current.CancellationToken);
         Assert.Equal(livre, found, new LivreFullDataEqualityComparer());
     }
 
@@ -60,12 +60,12 @@ public class BibliothequeTest
 
         var livreRepository = api.GetService<ILivreRepository>();
         
-        var found = await livreRepository.FetchLivreAsync(livre.ISBN13, TestContext.Current.CancellationToken);
+        var found = await livreRepository.FetchOneAsync(livre.ISBN13, TestContext.Current.CancellationToken);
         Assert.Equal(livre, found, new LivreFullDataEqualityComparer());
     }
 
     [Fact]
-    public async Task LivrePresent()
+    public async Task GetLivrePresent()
     {
         // ETANT DONNE un livre présent en base
         var livre = LivreFactory.Stub;
@@ -87,7 +87,7 @@ public class BibliothequeTest
     }
 
     [Fact]
-    public async Task LivreAbsent()
+    public async Task GetLivreAbsent()
     {
         // ETANT DONNE
         var api = new BibliothequeApiFixture();
@@ -97,5 +97,39 @@ public class BibliothequeTest
 
         // ALORS une 404 est renvoyée
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task DeleteLivrePresent()
+    {
+        // ETANT DONNE un livre présent en base
+        var livre = LivreFactory.Stub;
+        var api = new BibliothequeApiFixture().SimulerPrésenceLivre(livre);
+
+        // QUAND on le supprime
+        var response = await api.DeleteAsync($"Livre/{livre.ISBN13}");
+
+        // ALORS une 204 est renvoyée
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+
+        // ET le repository ne le contient plus 
+        var livreRepository = api.GetService<ILivreRepository>();
+
+        await Assert.ThrowsAsync<KeyNotFoundException>(async () =>
+            await livreRepository.FetchOneAsync(livre.ISBN13, TestContext.Current.CancellationToken)
+        );
+    }
+
+    [Fact]
+    public async Task DeleteLivreAbsent()
+    {
+        // ETANT DONNE
+        var api = new BibliothequeApiFixture();
+
+        // QUAND on demande un livre inconnu
+        var response = await api.DeleteAsync("Livre/0");
+
+        // ALORS une 204 est renvoyée
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
     }
 }
