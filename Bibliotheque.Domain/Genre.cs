@@ -25,4 +25,21 @@ public readonly struct Genre : IEquatable<Genre>
     public static bool operator !=(Genre left, Genre right) => !left.Equals(right);
 
     public override string ToString() => _reference;
+
+    public static Genre Parse(string reference)
+    {
+        switch (reference)
+        {
+            case "art":
+                return Art;
+            case "theatre":
+                return Théâtre;
+            case "roman":
+                return Roman;
+            case "science":
+                return Science;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(reference), reference, "Not a valid Genre");
+        }
+    }
 }

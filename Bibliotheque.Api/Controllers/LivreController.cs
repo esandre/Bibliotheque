@@ -1,9 +1,9 @@
-﻿using System.Net;
-using System.Numerics;
-using Bibliotheque.Api.Controllers.Contracts;
+﻿using Bibliotheque.Api.Controllers.Contracts;
 using Bibliotheque.Api.Repositories;
 using Bibliotheque.Domain;
 using Microsoft.AspNetCore.Mvc;
+using System.Net;
+using System.Numerics;
 
 namespace Bibliotheque.Api.Controllers;
 
@@ -26,9 +26,9 @@ public class LivreController : ControllerBase
     }
 
     [HttpPut("{isbn13}", Name = "PutLivre")]
-    public async Task PutAsync(BigInteger isbn13, CancellationToken token)
+    public async Task PutAsync([FromRoute] BigInteger isbn13, [FromBody] LivreInputDataContract body, CancellationToken token)
     {
-        var livre = new Livre(isbn13, string.Empty, string.Empty, DateOnly.MinValue, string.Empty, Genre.Art);
+        var livre = new Livre(isbn13, body.Titre, body.Auteur, body.DatePublication, body.Resume, Genre.Parse(body.Genre));
         var isAdded = await _livreRepository.AddOrReplaceAsync(livre, token);
         Response.StatusCode = (int) (isAdded ? HttpStatusCode.Created : HttpStatusCode.Accepted);
     }

@@ -2,6 +2,7 @@
 using System.Text.Json;
 using Bibliotheque.Api.Controllers.Contracts;
 using Bibliotheque.Api.Repositories;
+using Bibliotheque.Domain;
 using Bibliotheque.Test.Utilities;
 using Bibliotheque.Test.Utilities.Builder;
 
@@ -9,15 +10,23 @@ namespace Bibliotheque.Test;
 
 public class BibliothequeTest
 {
-    [Fact]
-    public async Task AjoutLivre()
+    public static TheoryData<Livre> VariationsLivre() => [LivreFactory.Stub, LivreFactory.RandomValid, LivreFactory.Example];
+
+    [Theory]
+    [MemberData(nameof(VariationsLivre))]
+    public async Task AjoutLivre(Livre livre)
     {
         // ETANT DONNE une base vide
         var api = new BibliothequeApiFixture();
 
         // QUAND on ajoute un livre
-        var livre = LivreFactory.Stub;
-        var putResponse = await api.PutAsync($"Livre/{livre.ISBN13}");
+        var putResponse = await api.PutAsync($"Livre/{livre.ISBN13}",
+            new LivreInputDataContract(
+                livre.Titre,
+                livre.Auteur,
+                livre.DatePublication,
+                livre.Résumé,
+                livre.Genre.ToString()));
 
         // ALORS celui-ci est désormais connu
         Assert.Equal(HttpStatusCode.Created, putResponse.StatusCode);
@@ -28,15 +37,23 @@ public class BibliothequeTest
         Assert.Equal(livre, found, new LivreFullDataEqualityComparer());
     }
 
-    [Fact]
-    public async Task EditionLivre()
+    [Theory]
+    [MemberData(nameof(VariationsLivre))]
+    public async Task EditionLivre(Livre modifications)
     {
         // ETANT DONNE un livre présent en base
         var livre = LivreFactory.Stub;
         var api = new BibliothequeApiFixture().SimulerPrésenceLivre(livre);
 
         // QUAND on édite ce livre
-        var putResponse = await api.PutAsync($"Livre/{livre.ISBN13}");
+        var putResponse = await api.PutAsync(
+            $"Livre/{livre.ISBN13}", 
+            new LivreInputDataContract(
+                modifications.Titre, 
+                modifications.Auteur, 
+                modifications.DatePublication, 
+                modifications.Résumé, 
+                modifications.Genre.ToString()));
 
         // ALORS celui-ci est modifié
         Assert.Equal(HttpStatusCode.Accepted, putResponse.StatusCode);
