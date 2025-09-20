@@ -1,6 +1,6 @@
 ﻿using Bibliotheque.Domain;
 
-namespace Bibliotheque.Api.Abstractions.Repositories;
+namespace Bibliotheque.Api.Ports.Repositories;
 
 public interface ILivreRepository
 {

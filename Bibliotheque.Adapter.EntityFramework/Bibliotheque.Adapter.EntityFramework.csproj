@@ -11,7 +11,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Bibliotheque.Api.Abstractions\Bibliotheque.Api.Abstractions.csproj" />
+    <ProjectReference Include="..\Bibliotheque.Api.Ports\Bibliotheque.Api.Ports.csproj" />
   </ItemGroup>
 
 </Project>

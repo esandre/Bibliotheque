@@ -1,4 +1,4 @@
-﻿using Bibliotheque.Api.Abstractions.Repositories;
+﻿using Bibliotheque.Api.Ports.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 

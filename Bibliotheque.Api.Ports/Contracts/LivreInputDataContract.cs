@@ -1,4 +1,4 @@
-﻿namespace Bibliotheque.Api.Controllers.Contracts;
+﻿namespace Bibliotheque.Api.Ports.Contracts;
 
 public record LivreInputDataContract(
     string Titre, 

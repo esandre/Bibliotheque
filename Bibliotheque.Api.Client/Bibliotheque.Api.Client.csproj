@@ -7,7 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Bibliotheque.Api\Bibliotheque.Api.csproj" />
+    <ProjectReference Include="..\Bibliotheque.Api.Ports\Bibliotheque.Api.Ports.csproj" />
     <ProjectReference Include="..\Bibliotheque.Domain\Bibliotheque.Domain.csproj" />
   </ItemGroup>
 

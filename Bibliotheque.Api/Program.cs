@@ -1,16 +1,15 @@
 using Bibliotheque.Api;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
-using System.Text.Json;
 using Bibliotheque.Adapter.EntityFramework;
+using Bibliotheque.Api.Ports;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllers().AddJsonOptions(jsonOptions =>
 {
-    jsonOptions.JsonSerializerOptions.PropertyNameCaseInsensitive = true;
-    jsonOptions.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower;
+    jsonOptions.JsonSerializerOptions.SetBibliothequeApiJsonSerializerOptions();
 });
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi

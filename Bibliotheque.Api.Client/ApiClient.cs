@@ -1,7 +1,7 @@
 ﻿using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Bibliotheque.Api.Controllers.Contracts;
+using Bibliotheque.Api.Ports.Contracts;
 using Bibliotheque.Domain;
 
 namespace Bibliotheque.Api.Client

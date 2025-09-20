@@ -1,8 +1,8 @@
-﻿using Bibliotheque.Api.Controllers.Contracts;
-using Bibliotheque.Domain;
+﻿using Bibliotheque.Domain;
 using Microsoft.AspNetCore.Mvc;
 using System.Net;
-using Bibliotheque.Api.Abstractions.Repositories;
+using Bibliotheque.Api.Ports.Contracts;
+using Bibliotheque.Api.Ports.Repositories;
 
 namespace Bibliotheque.Api.Controllers;
 
