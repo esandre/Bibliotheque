@@ -1,7 +1,4 @@
-﻿using System.Net;
-using System.Text.Json;
-using Bibliotheque.Api.Abstractions.Repositories;
-using Bibliotheque.Api.Controllers.Contracts;
+﻿using Bibliotheque.Api.Abstractions.Repositories;
 using Bibliotheque.Domain;
 using Bibliotheque.Test.Utilities;
 using Bibliotheque.Test.Utilities.TestData;
@@ -21,27 +18,13 @@ public class BibliothequeTest
         await api.SimulerPrésenceLivresAsync(livres);
 
         // QUAND on en demande la liste
-        var response = await api.GetAsync("Livres");
-        response.EnsureSuccessStatusCode();
-
-        // ALORS les livres renvoyés sont équivalents
-        var content = await JsonSerializer.DeserializeAsync<LivreOutputContract[]>(
-            await response.Content.ReadAsStreamAsync(TestContext.Current.CancellationToken),
-            api.JsonSerializerOptions,
-            cancellationToken: TestContext.Current.CancellationToken
-        );
-
-        var livresObtenus = content!.ToDictionary(livre => livre.ISBN13, livre => livre);
+        var response = await api.Client.GetLivresAsync(TestContext.Current.CancellationToken);
+        var livresObtenus = response.ToDictionary(livre => livre.ISBN13, livre => livre);
 
         foreach (var livreAttendu in livres)
         {
             var livreObtenu = livresObtenus[livreAttendu.ISBN13];
-
-            Assert.Equal(livreAttendu.Auteur, livreObtenu.Auteur);
-            Assert.Equal(livreAttendu.DatePublication, livreObtenu.DatePublication);
-            Assert.Equal(livreAttendu.Genre, Genre.Parse(livreObtenu.Genre));
-            Assert.Equal(livreAttendu.Résumé, livreObtenu.Resume);
-            Assert.Equal(livreAttendu.Titre, livreObtenu.Titre);
+            Assert.Equal(livreAttendu, livreObtenu, new LivreFullDataEqualityComparer());
         }
     }
 
@@ -53,16 +36,12 @@ public class BibliothequeTest
         var api = new BibliothequeApiFixture();
 
         // QUAND on ajoute un livre
-        var putResponse = await api.PutAsync($"Livres/{livre.ISBN13}",
-            new LivreInputDataContract(
-                livre.Titre,
-                livre.Auteur,
-                livre.DatePublication,
-                livre.Résumé,
-                livre.Genre.ToString()));
+        var entryCreated = await api.Client.PutLivreAsync(
+            livre, 
+            TestContext.Current.CancellationToken);
 
         // ALORS celui-ci est désormais connu
-        Assert.Equal(HttpStatusCode.Created, putResponse.StatusCode);
+        Assert.True(entryCreated);
 
         var livreRepository = api.GetService<ILivreRepository>(true);
         
@@ -75,22 +54,25 @@ public class BibliothequeTest
     public async Task EditionLivre(Livre modifications)
     {
         // ETANT DONNE un livre présent en base
-        var livre = LivreFactory.Stub;
+        var livre = LivreFactory.RandomValid;
         var api = new BibliothequeApiFixture();
         await api.SimulerPrésenceLivresAsync(livre);
 
         // QUAND on édite ce livre
-        var putResponse = await api.PutAsync(
-            $"Livres/{livre.ISBN13}", 
-            new LivreInputDataContract(
-                modifications.Titre, 
-                modifications.Auteur, 
-                modifications.DatePublication, 
-                modifications.Résumé, 
-                modifications.Genre.ToString()));
+        var livreModifié = new Livre(
+            livre.ISBN13, 
+            modifications.Titre, 
+            modifications.Auteur,
+            modifications.DatePublication, 
+            modifications.Résumé, 
+            modifications.Genre);
+
+        var entryCreated = await api.Client.PutLivreAsync(
+            livreModifié, 
+            TestContext.Current.CancellationToken);
 
         // ALORS celui-ci est modifié
-        Assert.Equal(HttpStatusCode.Accepted, putResponse.StatusCode);
+        Assert.False(entryCreated);
 
         var livreRepository = api.GetService<ILivreRepository>(true);
         
@@ -107,23 +89,9 @@ public class BibliothequeTest
         await api.SimulerPrésenceLivresAsync(livre);
 
         // QUAND on le demande par ID
-        var response = await api.GetAsync($"Livres/{livre.ISBN13}");
+        var response = await api.Client.GetLivreAsync(isbn13: livre.ISBN13, TestContext.Current.CancellationToken);
 
-        // ALORS l'entité renvoyée est équivalente
-        response.EnsureSuccessStatusCode();
-
-        var content = await JsonSerializer.DeserializeAsync<LivreOutputContract>(
-            await response.Content.ReadAsStreamAsync(TestContext.Current.CancellationToken),
-            api.JsonSerializerOptions,
-            cancellationToken: TestContext.Current.CancellationToken
-        );
-
-        Assert.Equal(livre.ISBN13, content!.ISBN13);
-        Assert.Equal(livre.Auteur, content.Auteur);
-        Assert.Equal(livre.DatePublication, content.DatePublication);
-        Assert.Equal(livre.Genre, Genre.Parse(content.Genre));
-        Assert.Equal(livre.Résumé, content.Resume);
-        Assert.Equal(livre.Titre, content.Titre);
+        Assert.Equal(livre, response!, new LivreFullDataEqualityComparer());
     }
 
     [Fact]
@@ -133,10 +101,10 @@ public class BibliothequeTest
         var api = new BibliothequeApiFixture();
 
         // QUAND on demande un livre inconnu
-        var response = await api.GetAsync("Livres/0");
+        var response = await api.Client.GetLivreAsync(isbn13: 0, TestContext.Current.CancellationToken);
 
         // ALORS une 404 est renvoyée
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Null(response);
     }
 
     [Fact]
@@ -148,12 +116,9 @@ public class BibliothequeTest
         await api.SimulerPrésenceLivresAsync(livre);
 
         // QUAND on le supprime
-        var response = await api.DeleteAsync($"Livres/{livre.ISBN13}");
+        await api.Client.DeleteLivreAsync(livre.ISBN13, TestContext.Current.CancellationToken);
 
-        // ALORS une 204 est renvoyée
-        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-
-        // ET le repository ne le contient plus 
+        // ALORS le repository ne le contient plus 
         var livreRepository = api.GetService<ILivreRepository>(true);
 
         await Assert.ThrowsAsync<KeyNotFoundException>(async () =>
@@ -168,9 +133,6 @@ public class BibliothequeTest
         var api = new BibliothequeApiFixture();
 
         // QUAND on demande un livre inconnu
-        var response = await api.DeleteAsync("Livres/0");
-
-        // ALORS une 204 est renvoyée
-        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        await api.Client.DeleteLivreAsync(0, TestContext.Current.CancellationToken);
     }
 }

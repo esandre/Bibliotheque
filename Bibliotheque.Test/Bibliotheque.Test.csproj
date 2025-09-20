@@ -34,6 +34,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Bibliotheque.Api.Client\Bibliotheque.Api.Client.csproj" />
     <ProjectReference Include="..\Bibliotheque.Api\Bibliotheque.Api.csproj" />
     <ProjectReference Include="..\Bibliotheque.Domain\Bibliotheque.Domain.csproj" />
   </ItemGroup>
