@@ -5,4 +5,5 @@
   <Project Path="Bibliotheque.Api/Bibliotheque.Api.csproj" />
   <Project Path="Bibliotheque.Domain/Bibliotheque.Domain.csproj" />
   <Project Path="Bibliotheque.Test/Bibliotheque.Test.csproj" />
+  <Project Path="Bibliotheque.UI/Bibliotheque.UI.csproj" Id="476fc4ff-3ea7-4c0f-acf8-6696f83ec517" />
 </Solution>
