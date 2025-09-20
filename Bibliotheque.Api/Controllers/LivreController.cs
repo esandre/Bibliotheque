@@ -1,9 +1,8 @@
 ﻿using Bibliotheque.Api.Controllers.Contracts;
-using Bibliotheque.Api.Repositories;
 using Bibliotheque.Domain;
 using Microsoft.AspNetCore.Mvc;
 using System.Net;
-using System.Numerics;
+using Bibliotheque.Api.Abstractions.Repositories;
 
 namespace Bibliotheque.Api.Controllers;
 
@@ -19,21 +18,21 @@ public class LivreController : ControllerBase
     }
 
     [HttpGet("", Name = "GetLivre")]
-    public async Task<LivreOutputContract> GetAsync(BigInteger isbn13, CancellationToken token)
+    public async Task<LivreOutputContract> GetAsync(ulong isbn13, CancellationToken token)
     {
         var livre = await _livreRepository.FetchOneAsync(isbn13, token);
         return new LivreOutputContract(livre.ISBN13.ToString());
     }
 
     [HttpDelete("", Name = "DeleteLivre")]
-    public async Task DeleteAsync(BigInteger isbn13, CancellationToken token)
+    public async Task DeleteAsync(ulong isbn13, CancellationToken token)
     {
         await _livreRepository.RemoveAsync(isbn13, token);
         Response.StatusCode = (int) HttpStatusCode.NoContent;
     }
 
     [HttpPut("", Name = "PutLivre")]
-    public async Task PutAsync([FromRoute] BigInteger isbn13, [FromBody] LivreInputDataContract body, CancellationToken token)
+    public async Task PutAsync([FromRoute] ulong isbn13, [FromBody] LivreInputDataContract body, CancellationToken token)
     {
         var livre = new Livre(isbn13, body.Titre, body.Auteur, body.DatePublication, body.Resume, Genre.Parse(body.Genre));
         var isAdded = await _livreRepository.AddOrReplaceAsync(livre, token);

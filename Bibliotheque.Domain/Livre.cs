@@ -1,10 +1,8 @@
-﻿using System.Numerics;
-
-namespace Bibliotheque.Domain;
+﻿namespace Bibliotheque.Domain;
 
 public class Livre : IEquatable<Livre>
 {
-    public Livre(BigInteger isbn13, string titre, string auteur, DateOnly datePublication, string résumé, Genre genre)
+    public Livre(ulong isbn13, string titre, string auteur, DateOnly datePublication, string résumé, Genre genre)
     {
         ISBN13 = isbn13;
         Titre = titre;
@@ -14,7 +12,7 @@ public class Livre : IEquatable<Livre>
         Genre = genre;
     }
 
-    public BigInteger ISBN13 { get; }
+    public ulong ISBN13 { get; }
     public string Titre { get; }
     public string Auteur { get; }
     public DateOnly DatePublication { get; }

@@ -28,7 +28,7 @@ public readonly struct Genre : IEquatable<Genre>
 
     public static Genre Parse(string reference)
     {
-        switch (reference)
+        switch (reference.ToLowerInvariant())
         {
             case "art":
                 return Art;

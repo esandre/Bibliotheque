@@ -1,8 +1,8 @@
 using Bibliotheque.Api;
-using Bibliotheque.Api.Repositories;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using System.Text.Json;
+using Bibliotheque.Adapter.EntityFramework;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -20,7 +20,7 @@ builder.Services.Configure<ApiBehaviorOptions>(options => options.SuppressInferB
 
 builder.Services.AddSingleton(ctx => ctx.GetRequiredService<IOptions<JsonOptions>>().Value.JsonSerializerOptions);
 
-builder.Services.AddSingleton<ILivreRepository, DummyLivreRepository>();
+builder.Services.AddEntityFrameworkRepositories();
 
 var app = builder.Build();
 

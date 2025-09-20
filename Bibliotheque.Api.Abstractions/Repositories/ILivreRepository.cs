@@ -1,7 +1,6 @@
-﻿using System.Numerics;
-using Bibliotheque.Domain;
+﻿using Bibliotheque.Domain;
 
-namespace Bibliotheque.Api.Repositories;
+namespace Bibliotheque.Api.Abstractions.Repositories;
 
 public interface ILivreRepository
 {
@@ -12,7 +11,7 @@ public interface ILivreRepository
     /// <param name="token"></param>
     /// <returns>Un livre</returns>
     /// <exception cref="KeyNotFoundException">ISBN inconnu.</exception>
-    ValueTask<Livre> FetchOneAsync(BigInteger isbn13, CancellationToken token);
+    ValueTask<Livre> FetchOneAsync(ulong isbn13, CancellationToken token);
 
     /// <summary>
     /// Insère le livre, quitte à remplacer l'existant.
@@ -27,5 +26,5 @@ public interface ILivreRepository
     /// </summary>
     /// <param name="isbn13"></param>
     /// <param name="token"></param>
-    Task RemoveAsync(BigInteger isbn13, CancellationToken token);
+    Task RemoveAsync(ulong isbn13, CancellationToken token);
 }

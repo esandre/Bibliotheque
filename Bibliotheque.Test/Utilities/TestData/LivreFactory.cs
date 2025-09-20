@@ -1,11 +1,10 @@
-﻿using System.Numerics;
-using Bibliotheque.Domain;
+﻿using Bibliotheque.Domain;
 
-namespace Bibliotheque.Test.Utilities.Builder;
+namespace Bibliotheque.Test.Utilities.TestData;
 
 internal static class LivreFactory
 {
-    public static Livre Stub => new (BigInteger.Zero, string.Empty, string.Empty, DateOnly.MinValue, string.Empty, Genre.Art);
+    public static Livre Stub => new (1, string.Empty, string.Empty, DateOnly.MinValue, string.Empty, Genre.Art);
     public static Livre Example => new (
         9783836572613, 
         "Codices Illustres", 
@@ -15,7 +14,7 @@ internal static class LivreFactory
         Genre.Art);
 
     public static Livre RandomValid => new (
-        Random.Shared.NextInt64(),
+        (ulong) Random.Shared.NextInt64(),
         Random.Shared.NextString(),
         Random.Shared.NextString(),
         Random.Shared.NextDateOnly(),

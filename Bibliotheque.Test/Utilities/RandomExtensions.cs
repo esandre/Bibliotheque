@@ -4,6 +4,13 @@ namespace Bibliotheque.Test.Utilities;
 
 internal static class RandomExtensions
 {
+    public static ulong NextUInt64(this Random random)
+    {
+        var buffer = new byte[8];
+        Random.Shared.NextBytes(buffer);
+        return BitConverter.ToUInt64(buffer);
+    }
+
     public static string NextString(this Random random)
     {
         var encoding = Encoding.Default;

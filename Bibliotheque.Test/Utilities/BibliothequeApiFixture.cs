@@ -1,11 +1,15 @@
 ﻿using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
+using Bibliotheque.Adapter.EntityFramework;
+using Bibliotheque.Api.Abstractions.Repositories;
 using Bibliotheque.Domain;
-using Bibliotheque.Test.Utilities.TestDoubles;
+using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Bibliotheque.Test.Utilities;
 
@@ -15,25 +19,28 @@ internal class BibliothequeApiFixture
 
     public BibliothequeApiFixture()
     {
+        var databaseName = Guid.NewGuid().ToString();
+
         _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
         {
-            builder.ConfigureServices(serviceCollection =>
+            builder.ConfigureTestServices(services =>
             {
-                var descriptor = ServiceDescriptor.Singleton(FakeLivreRepository.Empty());
+                services.AddExceptionHandler<XUnitConsoleExceptionHandler>();
+                services.AddProblemDetails();
 
-                serviceCollection.Replace(descriptor);
+                services.AddEntityFrameworkRepositories(options =>
+                    options.UseInMemoryDatabase(databaseName));
             });
         });
     }
 
-    private BibliothequeApiFixture(WebApplicationFactory<Program> factory)
+    internal JsonSerializerOptions JsonSerializerOptions => _factory.Services.GetRequiredService<JsonSerializerOptions>();
+
+    public TService GetService<TService>(bool scoped = false) where TService : notnull
     {
-        _factory = factory;
+        var serviceProvider = scoped ? _factory.Services.CreateScope().ServiceProvider : _factory.Services;
+        return serviceProvider.GetRequiredService<TService>();
     }
-
-    public JsonSerializerOptions JsonSerializerOptions => _factory.Services.GetRequiredService<JsonSerializerOptions>();
-
-    public TService GetService<TService>() where TService : notnull => _factory.Services.GetRequiredService<TService>();
 
     public Task<HttpResponseMessage> GetAsync(string uri) 
         => _factory.CreateDefaultClient().GetAsync(new Uri(uri, UriKind.Relative), TestContext.Current.CancellationToken);
@@ -61,12 +68,21 @@ internal class BibliothequeApiFixture
             TestContext.Current.CancellationToken);
     }
 
-    public BibliothequeApiFixture SimulerPrésenceLivre(Livre livre) =>
-        new(_factory.WithWebHostBuilder(builder =>
+    public Task SimulerPrésenceLivreAsync(Livre livre)
+    {
+        using var scope = _factory.Services.CreateScope();
+        return scope.ServiceProvider
+            .GetRequiredService<ILivreRepository>()
+            .AddOrReplaceAsync(livre, TestContext.Current.CancellationToken);
+    }
+
+    private class XUnitConsoleExceptionHandler : IExceptionHandler
+    {
+        public ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
         {
-            builder.ConfigureServices(serviceCollection =>
-            {
-                serviceCollection.Replace(ServiceDescriptor.Singleton(FakeLivreRepository.Containing(livre)));
-            });
-        }));
+            TestContext.Current.TestOutputHelper!.WriteLine(exception.ToString());
+
+            return ValueTask.FromResult(false);
+        }
+    }
 }

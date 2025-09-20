@@ -14,9 +14,12 @@ PUT {{Bibliotheque.Api_HostAddress}}/livre/9783836572613
 Content-Type: application/json
 
 {
-       "titre": "Codices Illustres", 
-       "auteur": "Ingo F. WALTHER ; Norbert WOLF", 
-       "date_publication": "2018-05-10", 
-       "resume": "These paradigms of miniature painting from the fourth century to 1600 are worth millions, typically tucked away in private collections or closely guarded archives—until now. Discover some of the most beautiful and important manuscripts from the Middle Ages in this collection of brilliant large-format reproductions, complete with a 36-page appendix.", 
-       "genre": "art"
+    "titre": "Codices Illustres", 
+    "auteur": "Ingo F. WALTHER ; Norbert WOLF", 
+    "date_publication": "2018-05-10", 
+    "resume": "These paradigms of miniature painting from the fourth century to 1600 are worth millions, 
+      typically tucked away in private collections or closely guarded archives—until now. Discover some 
+      of the most beautiful and important manuscripts from the Middle Ages in this collection of brilliant 
+      large-format reproductions, complete with a 36-page appendix.", 
+    "genre": "art"
 }

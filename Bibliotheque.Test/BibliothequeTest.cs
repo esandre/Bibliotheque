@@ -1,10 +1,10 @@
 ﻿using System.Net;
 using System.Text.Json;
+using Bibliotheque.Api.Abstractions.Repositories;
 using Bibliotheque.Api.Controllers.Contracts;
-using Bibliotheque.Api.Repositories;
 using Bibliotheque.Domain;
 using Bibliotheque.Test.Utilities;
-using Bibliotheque.Test.Utilities.Builder;
+using Bibliotheque.Test.Utilities.TestData;
 
 namespace Bibliotheque.Test;
 
@@ -31,7 +31,7 @@ public class BibliothequeTest
         // ALORS celui-ci est désormais connu
         Assert.Equal(HttpStatusCode.Created, putResponse.StatusCode);
 
-        var livreRepository = api.GetService<ILivreRepository>();
+        var livreRepository = api.GetService<ILivreRepository>(true);
         
         var found = await livreRepository.FetchOneAsync(livre.ISBN13, TestContext.Current.CancellationToken);
         Assert.Equal(livre, found, new LivreFullDataEqualityComparer());
@@ -43,7 +43,8 @@ public class BibliothequeTest
     {
         // ETANT DONNE un livre présent en base
         var livre = LivreFactory.Stub;
-        var api = new BibliothequeApiFixture().SimulerPrésenceLivre(livre);
+        var api = new BibliothequeApiFixture();
+        await api.SimulerPrésenceLivreAsync(livre);
 
         // QUAND on édite ce livre
         var putResponse = await api.PutAsync(
@@ -58,10 +59,10 @@ public class BibliothequeTest
         // ALORS celui-ci est modifié
         Assert.Equal(HttpStatusCode.Accepted, putResponse.StatusCode);
 
-        var livreRepository = api.GetService<ILivreRepository>();
+        var livreRepository = api.GetService<ILivreRepository>(true);
         
         var found = await livreRepository.FetchOneAsync(livre.ISBN13, TestContext.Current.CancellationToken);
-        Assert.Equal(livre, found, new LivreFullDataEqualityComparer());
+        Assert.Equal(modifications, found, new LivreFullDataEqualityComparer(false));
     }
 
     [Fact]
@@ -69,7 +70,8 @@ public class BibliothequeTest
     {
         // ETANT DONNE un livre présent en base
         var livre = LivreFactory.Stub;
-        var api = new BibliothequeApiFixture().SimulerPrésenceLivre(livre);
+        var api = new BibliothequeApiFixture();
+        await api.SimulerPrésenceLivreAsync(livre);
 
         // QUAND on le demande par ID
         var response = await api.GetAsync($"Livre/{livre.ISBN13}");
@@ -104,7 +106,8 @@ public class BibliothequeTest
     {
         // ETANT DONNE un livre présent en base
         var livre = LivreFactory.Stub;
-        var api = new BibliothequeApiFixture().SimulerPrésenceLivre(livre);
+        var api = new BibliothequeApiFixture();
+        await api.SimulerPrésenceLivreAsync(livre);
 
         // QUAND on le supprime
         var response = await api.DeleteAsync($"Livre/{livre.ISBN13}");
@@ -113,7 +116,7 @@ public class BibliothequeTest
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
 
         // ET le repository ne le contient plus 
-        var livreRepository = api.GetService<ILivreRepository>();
+        var livreRepository = api.GetService<ILivreRepository>(true);
 
         await Assert.ThrowsAsync<KeyNotFoundException>(async () =>
             await livreRepository.FetchOneAsync(livre.ISBN13, TestContext.Current.CancellationToken)

@@ -1,4 +1,6 @@
 <Solution>
+  <Project Path="Bibliotheque.Adapter.EntityFramework/Bibliotheque.Adapter.EntityFramework.csproj" Id="5777638a-ed5f-4774-a3b7-a112eb9b23fc" />
+  <Project Path="Bibliotheque.Api.Abstractions/Bibliotheque.Api.Abstractions.csproj" Id="3b5f01a5-542a-481d-9e44-7df33200d232" />
   <Project Path="Bibliotheque.Api/Bibliotheque.Api.csproj" />
   <Project Path="Bibliotheque.Domain/Bibliotheque.Domain.csproj" />
   <Project Path="Bibliotheque.Test/Bibliotheque.Test.csproj" />
