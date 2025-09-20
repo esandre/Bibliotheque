@@ -1,5 +1,6 @@
 ﻿using Bibliotheque.Api.Abstractions.Repositories;
 using Bibliotheque.Domain;
+using Microsoft.EntityFrameworkCore;
 
 namespace Bibliotheque.Adapter.EntityFramework;
 
@@ -41,4 +42,9 @@ internal class EntityFrameworkLivreRepository : ILivreRepository
         _dbContext.Remove(found);
         await _dbContext.SaveChangesAsync(token);
     }
+
+    public async Task<IEnumerable<Livre>> FetchAllAsync(CancellationToken token) 
+        => await _dbContext.Livres
+            .Select(livreDto => (Livre) livreDto)
+            .ToArrayAsync(cancellationToken: token);
 }

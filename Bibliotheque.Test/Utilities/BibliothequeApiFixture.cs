@@ -68,12 +68,13 @@ internal class BibliothequeApiFixture
             TestContext.Current.CancellationToken);
     }
 
-    public Task SimulerPrésenceLivreAsync(Livre livre)
+    public async Task SimulerPrésenceLivresAsync(params Livre[] livres)
     {
         using var scope = _factory.Services.CreateScope();
-        return scope.ServiceProvider
-            .GetRequiredService<ILivreRepository>()
-            .AddOrReplaceAsync(livre, TestContext.Current.CancellationToken);
+        var repository = scope.ServiceProvider.GetRequiredService<ILivreRepository>();
+
+        await Task.WhenAll(livres.Select(livre =>
+            repository.AddOrReplaceAsync(livre, TestContext.Current.CancellationToken)));
     }
 
     private class XUnitConsoleExceptionHandler : IExceptionHandler

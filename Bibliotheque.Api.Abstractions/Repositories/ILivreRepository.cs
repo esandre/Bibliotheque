@@ -7,24 +7,22 @@ public interface ILivreRepository
     /// <summary>
     /// Renvoie le livre ayant cet ISBN s'il est connu.
     /// </summary>
-    /// <param name="isbn13"></param>
-    /// <param name="token"></param>
-    /// <returns>Un livre</returns>
     /// <exception cref="KeyNotFoundException">ISBN inconnu.</exception>
     ValueTask<Livre> FetchOneAsync(ulong isbn13, CancellationToken token);
 
     /// <summary>
     /// Insère le livre, quitte à remplacer l'existant.
     /// </summary>
-    /// <param name="livre"></param>
-    /// <param name="token"></param>
     /// <returns>true if added, false if replaced</returns>
     Task<bool> AddOrReplaceAsync(Livre livre, CancellationToken token);
 
     /// <summary>
     /// Supprime le livre.
     /// </summary>
-    /// <param name="isbn13"></param>
-    /// <param name="token"></param>
     Task RemoveAsync(ulong isbn13, CancellationToken token);
+
+    /// <summary>
+    /// Renvoie tous les livres présents
+    /// </summary>
+    Task<IEnumerable<Livre>> FetchAllAsync(CancellationToken token);
 }

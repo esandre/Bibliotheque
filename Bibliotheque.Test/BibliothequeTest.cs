@@ -12,6 +12,39 @@ public class BibliothequeTest
 {
     public static TheoryData<Livre> VariationsLivre() => [LivreFactory.Stub, LivreFactory.RandomValid, LivreFactory.Example];
 
+    [Fact]
+    public async Task ListeLivres()
+    {
+        // ETANT DONNE une base contenant 2 livres
+        Livre[] livres = [LivreFactory.RandomValid, LivreFactory.RandomValid];
+        var api = new BibliothequeApiFixture();
+        await api.SimulerPrésenceLivresAsync(livres);
+
+        // QUAND on en demande la liste
+        var response = await api.GetAsync("Livres");
+        response.EnsureSuccessStatusCode();
+
+        // ALORS les livres renvoyés sont équivalents
+        var content = await JsonSerializer.DeserializeAsync<LivreOutputContract[]>(
+            await response.Content.ReadAsStreamAsync(TestContext.Current.CancellationToken),
+            api.JsonSerializerOptions,
+            cancellationToken: TestContext.Current.CancellationToken
+        );
+
+        var livresObtenus = content!.ToDictionary(livre => livre.ISBN13, livre => livre);
+
+        foreach (var livreAttendu in livres)
+        {
+            var livreObtenu = livresObtenus[livreAttendu.ISBN13];
+
+            Assert.Equal(livreAttendu.Auteur, livreObtenu.Auteur);
+            Assert.Equal(livreAttendu.DatePublication, livreObtenu.DatePublication);
+            Assert.Equal(livreAttendu.Genre, Genre.Parse(livreObtenu.Genre));
+            Assert.Equal(livreAttendu.Résumé, livreObtenu.Resume);
+            Assert.Equal(livreAttendu.Titre, livreObtenu.Titre);
+        }
+    }
+
     [Theory]
     [MemberData(nameof(VariationsLivre))]
     public async Task AjoutLivre(Livre livre)
@@ -20,7 +53,7 @@ public class BibliothequeTest
         var api = new BibliothequeApiFixture();
 
         // QUAND on ajoute un livre
-        var putResponse = await api.PutAsync($"Livre/{livre.ISBN13}",
+        var putResponse = await api.PutAsync($"Livres/{livre.ISBN13}",
             new LivreInputDataContract(
                 livre.Titre,
                 livre.Auteur,
@@ -44,11 +77,11 @@ public class BibliothequeTest
         // ETANT DONNE un livre présent en base
         var livre = LivreFactory.Stub;
         var api = new BibliothequeApiFixture();
-        await api.SimulerPrésenceLivreAsync(livre);
+        await api.SimulerPrésenceLivresAsync(livre);
 
         // QUAND on édite ce livre
         var putResponse = await api.PutAsync(
-            $"Livre/{livre.ISBN13}", 
+            $"Livres/{livre.ISBN13}", 
             new LivreInputDataContract(
                 modifications.Titre, 
                 modifications.Auteur, 
@@ -71,10 +104,10 @@ public class BibliothequeTest
         // ETANT DONNE un livre présent en base
         var livre = LivreFactory.Stub;
         var api = new BibliothequeApiFixture();
-        await api.SimulerPrésenceLivreAsync(livre);
+        await api.SimulerPrésenceLivresAsync(livre);
 
         // QUAND on le demande par ID
-        var response = await api.GetAsync($"Livre/{livre.ISBN13}");
+        var response = await api.GetAsync($"Livres/{livre.ISBN13}");
 
         // ALORS l'entité renvoyée est équivalente
         response.EnsureSuccessStatusCode();
@@ -85,7 +118,12 @@ public class BibliothequeTest
             cancellationToken: TestContext.Current.CancellationToken
         );
 
-        Assert.Equal(livre.ISBN13.ToString(), content!.ISBN13);
+        Assert.Equal(livre.ISBN13, content!.ISBN13);
+        Assert.Equal(livre.Auteur, content.Auteur);
+        Assert.Equal(livre.DatePublication, content.DatePublication);
+        Assert.Equal(livre.Genre, Genre.Parse(content.Genre));
+        Assert.Equal(livre.Résumé, content.Resume);
+        Assert.Equal(livre.Titre, content.Titre);
     }
 
     [Fact]
@@ -95,7 +133,7 @@ public class BibliothequeTest
         var api = new BibliothequeApiFixture();
 
         // QUAND on demande un livre inconnu
-        var response = await api.GetAsync("Livre/0");
+        var response = await api.GetAsync("Livres/0");
 
         // ALORS une 404 est renvoyée
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
@@ -107,10 +145,10 @@ public class BibliothequeTest
         // ETANT DONNE un livre présent en base
         var livre = LivreFactory.Stub;
         var api = new BibliothequeApiFixture();
-        await api.SimulerPrésenceLivreAsync(livre);
+        await api.SimulerPrésenceLivresAsync(livre);
 
         // QUAND on le supprime
-        var response = await api.DeleteAsync($"Livre/{livre.ISBN13}");
+        var response = await api.DeleteAsync($"Livres/{livre.ISBN13}");
 
         // ALORS une 204 est renvoyée
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
@@ -130,7 +168,7 @@ public class BibliothequeTest
         var api = new BibliothequeApiFixture();
 
         // QUAND on demande un livre inconnu
-        var response = await api.DeleteAsync("Livre/0");
+        var response = await api.DeleteAsync("Livres/0");
 
         // ALORS une 204 est renvoyée
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
