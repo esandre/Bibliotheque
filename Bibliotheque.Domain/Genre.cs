@@ -9,6 +9,8 @@ public readonly struct Genre : IEquatable<Genre>
     public static Genre Science { get; } = new ("science");
     public static Genre Art { get; } = new ("art");
 
+    public static Genre[] All => [Roman, Théâtre, Science, Art]; 
+
     private Genre(string reference)
     {
         _reference = reference;
