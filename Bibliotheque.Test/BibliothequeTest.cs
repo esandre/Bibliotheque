@@ -14,7 +14,7 @@ public class BibliothequeTest
     {
         // ETANT DONNE une base contenant 2 livres
         Livre[] livres = [LivreFactory.RandomValid, LivreFactory.RandomValid];
-        var api = new BibliothequeApiFixture();
+        await using var api = new BibliothequeApiFixture();
         await api.SimulerPrésenceLivresAsync(livres);
 
         // QUAND on en demande la liste
@@ -33,7 +33,7 @@ public class BibliothequeTest
     public async Task AjoutLivre(Livre livre)
     {
         // ETANT DONNE une base vide
-        var api = new BibliothequeApiFixture();
+        await using var api = new BibliothequeApiFixture();
 
         // QUAND on ajoute un livre
         var entryCreated = await api.Client.PutLivreAsync(
@@ -55,7 +55,7 @@ public class BibliothequeTest
     {
         // ETANT DONNE un livre présent en base
         var livre = LivreFactory.RandomValid;
-        var api = new BibliothequeApiFixture();
+        await using var api = new BibliothequeApiFixture();
         await api.SimulerPrésenceLivresAsync(livre);
 
         // QUAND on édite ce livre
@@ -85,7 +85,7 @@ public class BibliothequeTest
     {
         // ETANT DONNE un livre présent en base
         var livre = LivreFactory.Stub;
-        var api = new BibliothequeApiFixture();
+        await using var api = new BibliothequeApiFixture();
         await api.SimulerPrésenceLivresAsync(livre);
 
         // QUAND on le demande par ID
@@ -98,7 +98,7 @@ public class BibliothequeTest
     public async Task GetLivreAbsent()
     {
         // ETANT DONNE
-        var api = new BibliothequeApiFixture();
+        await using var api = new BibliothequeApiFixture();
 
         // QUAND on demande un livre inconnu
         var response = await api.Client.GetLivreAsync(isbn13: 0, TestContext.Current.CancellationToken);
@@ -112,7 +112,7 @@ public class BibliothequeTest
     {
         // ETANT DONNE un livre présent en base
         var livre = LivreFactory.Stub;
-        var api = new BibliothequeApiFixture();
+        await using var api = new BibliothequeApiFixture();
         await api.SimulerPrésenceLivresAsync(livre);
 
         // QUAND on le supprime
@@ -130,7 +130,7 @@ public class BibliothequeTest
     public async Task DeleteLivreAbsent()
     {
         // ETANT DONNE
-        var api = new BibliothequeApiFixture();
+        await using var api = new BibliothequeApiFixture();
 
         // QUAND on demande un livre inconnu
         await api.Client.DeleteLivreAsync(0, TestContext.Current.CancellationToken);

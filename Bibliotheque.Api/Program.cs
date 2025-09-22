@@ -19,7 +19,23 @@ builder.Services.Configure<ApiBehaviorOptions>(options => options.SuppressInferB
 
 builder.Services.AddSingleton(ctx => ctx.GetRequiredService<IOptions<JsonOptions>>().Value.JsonSerializerOptions);
 
-builder.Services.AddEntityFrameworkRepositories();
+builder.Services.AddEntityFrameworkRepositories(builder.Configuration);
+
+var config = builder.Configuration;
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("ForUI",
+        policy =>
+        {
+            foreach (var url in config["UserInterfaceUris"]!.Split(";"))
+            {
+                policy.WithOrigins(url)
+                    .AllowAnyHeader()
+                    .AllowAnyMethod();
+            }
+        });
+});
 
 var app = builder.Build();
 
@@ -30,6 +46,10 @@ if (app.Environment.IsDevelopment())
     app.UseDeveloperExceptionPage();
 }
 
+app.UseCors("ForUI");
+
+await app.Services.EnsureDatabaseCreatedAsync(app.Lifetime.ApplicationStopping);
+
 app.UseHttpsRedirection();
 
 app.UseMiddleware<ExceptionMiddleware>();
@@ -38,4 +58,4 @@ app.UseAuthorization();
 
 app.MapControllers();
 
-app.Run();
+await app.RunAsync();

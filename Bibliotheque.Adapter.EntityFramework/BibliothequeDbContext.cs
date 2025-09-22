@@ -1,11 +1,12 @@
 ﻿using Bibliotheque.Adapter.EntityFramework.Schema;
+using JetBrains.Annotations;
 using Microsoft.EntityFrameworkCore;
 
 namespace Bibliotheque.Adapter.EntityFramework;
 
 internal class BibliothequeDbContext : DbContext
 {
-    public DbSet<LivreDto> Livres { get; init; }
+    public DbSet<LivreDto> Livres { get; [UsedImplicitly] init; }
 
     public BibliothequeDbContext(DbContextOptions<BibliothequeDbContext> options)
         : base(options)

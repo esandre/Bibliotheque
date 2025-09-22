@@ -1,7 +1,40 @@
 ﻿@page "/"
+@using Bibliotheque.Api.Client
+@using Bibliotheque.Domain
+@inject ApiClient Api
 
 <PageTitle>Home</PageTitle>
 
 <h1>Hello, world!</h1>
 
-Welcome to your new app.
+@if (_livres == null)
+{
+	<p>Loading ...</p>
+}
+else
+{
+	<p>@_livres.Count() livres.</p>
+}
+
+@if (_error != null)
+{
+	<p>@_error</p>
+}
+
+
+@code {
+	private IEnumerable<Livre>? _livres;
+	private string? _error;
+
+	protected override async Task OnInitializedAsync()
+	{
+		try
+		{
+			_livres = await Api.GetLivresAsync(CancellationToken.None);
+		}
+		catch (Exception e)
+		{
+			_error = e.ToString();
+		}
+	}
+}
