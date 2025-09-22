@@ -14,7 +14,8 @@
 		<th>Titre</th>
 		<th>Auteur</th>
 		<th>Genre</th>
-			<th>Date de publication</th>
+		<th>Date de publication</th>
+		<th></th>
 	</tr>
 	@if (_livres == null)
 	{
@@ -30,6 +31,7 @@
 				<td>@livre.Auteur</td>
 				<td>@livre.Genre</td>
 				<td>@livre.DatePublication.ToString("d")</td>
+				<td><button @onclick="() => DeleteAsync(livre)">🗑️</button></td>
 			</tr>
 		}
 	}
@@ -119,5 +121,11 @@
 		await Api.PutLivreAsync(livre, CancellationToken.None);
 
 		_livres?.Add(livre);
+	}
+
+	private async Task DeleteAsync(Livre livre)
+	{
+		await Api.DeleteLivreAsync(livre.ISBN13, CancellationToken.None);
+		_livres?.Remove(livre);
 	}
 }
